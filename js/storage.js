@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — storage.js
+   BitDuda — storage.js
    Salvamento automático no localStorage: vários saves (vidas), cemitério,
    conquistas globais e configurações. Tudo protegido com try/catch para o
    jogo continuar funcionando mesmo em modo privado.
@@ -98,7 +98,12 @@
   };
 
   /* ---------------- Configurações ---------------- */
-  S.settings = () => Object.assign({ mute: false, theme: 'auto' }, get(K.settings, {}));
+  // Tema claro é o padrão. Saves antigos (v1) tinham 'auto' como padrão: migra uma vez para 'light'.
+  S.settings = () => {
+    const s = Object.assign({ mute: false, theme: 'light' }, get(K.settings, {}));
+    if (!s.themeV2) { s.theme = 'light'; s.themeV2 = true; set(K.settings, s); }
+    return s;
+  };
   S.saveSettings = s => set(K.settings, s);
 
   /** Apaga absolutamente tudo do jogo. */
