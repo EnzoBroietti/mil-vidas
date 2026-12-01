@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — audio.js
+   BitDuda — audio.js
    Efeitos sonoros simples gerados com a Web Audio API (sem arquivos).
    O contexto de áudio só é criado após um toque do usuário (exigência
    dos navegadores móveis).
