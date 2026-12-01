@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/countries.js
+   BitDuda — data/countries.js
    Países, cidades, moedas e bancos de nomes.
    k = fator de conversão: todos os valores "base" do jogo (salários, preços)
    são multiplicados por k para virar moeda local.
