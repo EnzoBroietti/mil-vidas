@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/events-prisao.js  (só acontecem dentro da prisão)
+   BitDuda — data/events-prisao.js  (só acontecem dentro da prisão)
    Use prisao: true. Formato documentado em events-bebe.js.
    Especiais usados: reduzirPena, aumentarPena, fuga, supletivo.
    ========================================================================= */
