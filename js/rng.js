@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — rng.js
+   BitDuda — rng.js
    Gerador de números pseudoaleatórios com SEED (mulberry32).
    Toda a aleatoriedade que afeta a vida do personagem passa por aqui, então
    a mesma seed + as mesmas escolhas reproduzem exatamente a mesma vida.
