@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — systems/death.js
+   BitDuda — systems/death.js
    Morte: resumo da vida, epitáfio gerado, cemitério e continuação como
    herdeiro (um filho que herda o patrimônio).
    ========================================================================= */
