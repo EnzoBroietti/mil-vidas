@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — main.js
+   BitDuda — main.js
    Inicialização, abas, menu, saves, cemitério, conquistas, configurações
    e registro do service worker (modo offline).
    ========================================================================= */
@@ -68,7 +68,7 @@
     h += U.row({ icon: '🌓', title: 'Tema', right: { auto: 'Automático', light: 'Claro', dark: 'Escuro' }[set.theme], act: 'cycleTheme' });
     h += U.row({ icon: '❓', title: 'Como jogar', act: 'howTo' });
     h += U.row({ icon: '🗑️', title: 'Apagar todos os dados', act: 'wipeAll', cls: 'danger' });
-    h += '<p class="credits">Mil Vidas · v1.0 · feito com HTML, CSS e JavaScript puro.</p>';
+    h += '<p class="credits">BitDuda · v1.0 · feito com HTML, CSS e JavaScript puro.</p>';
     return h;
   }
   A.menu = () => U.openSheet('Menu', renderMenu, true);
@@ -82,7 +82,7 @@
   };
   A.cycleTheme = function () {
     const set = MV.storage.settings();
-    set.theme = { auto: 'light', light: 'dark', dark: 'auto' }[set.theme] || 'auto';
+    set.theme = { light: 'dark', dark: 'auto', auto: 'light' }[set.theme] || 'light';
     MV.storage.saveSettings(set);
     U.applyTheme(set.theme);
   };
@@ -163,7 +163,7 @@
 
   function renderHowTo() {
     return '<div class="howto">' +
-      '<p><b>Mil Vidas</b> é um simulador de vida: você nasce, cresce e faz escolhas até o fim — e pode continuar como seu filho ou filha.</p>' +
+      '<p><b>BitDuda</b> é um simulador de vida: você nasce, cresce e faz escolhas até o fim — e pode continuar como seu filho ou filha.</p>' +
       '<p>⏩ <b>Envelhecer</b> (botão central) avança um ano. Coisas acontecem sozinhas e alguns eventos pedem uma decisão.</p>' +
       '<p>📊 <b>Atributos</b>: felicidade, saúde, inteligência e aparência (de 0 a 100%). Existe também um <b>karma</b> escondido: boas ações abrem portas.</p>' +
       '<p>🎓💼 <b>Ocupação</b>: estude, preste vestibular, procure emprego, peça promoção ou siga uma carreira especial.</p>' +
