@@ -1,4 +1,4 @@
-# Mil Vidas 🎲∞
+# BitDuda 🎧
 
 Simulador de vida em português (PWA). Nasça, cresça, faça escolhas, envelheça e continue a história como seu filho ou filha.
 HTML + CSS + JavaScript puro, sem dependências, sem build e sem chamadas de rede. Funciona offline.
