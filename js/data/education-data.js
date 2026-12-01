@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/education-data.js
+   BitDuda — data/education-data.js
    Cursos de faculdade e de pós-graduação.
    years = duração; min = inteligência mínima recomendada (afeta vestibular);
    cost = mensalidade anual em valor base (faculdade particular).
