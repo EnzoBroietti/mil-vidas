@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — systems/relations.js
+   BitDuda — systems/relations.js
    Família, amigos, namoro, casamento, filhos, divórcio, pets.
    Cada pessoa tem uma barra de relacionamento (0–100) e ações.
    ========================================================================= */
