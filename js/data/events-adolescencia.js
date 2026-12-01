@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/events-adolescencia.js  (13 a 17 anos)
+   BitDuda — data/events-adolescencia.js  (13 a 17 anos)
    Formato documentado em events-bebe.js.
    ========================================================================= */
 window.MV = window.MV || {};
