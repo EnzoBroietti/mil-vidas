@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — engine.js
+   BitDuda — engine.js
    Núcleo do jogo: estado, atributos, textos com marcadores, motor genérico
    de eventos (condições, escolhas, resultados probabilísticos e efeitos),
    avanço de ano, finanças e conquistas.
@@ -178,7 +178,7 @@
     const fxRe = /"(?:terminar|remover|reatar)":"(\w+)"/g;
     const ids = {};
     MV.data.events.forEach(ev => {
-      if (ids[ev.id]) console.warn('[Mil Vidas] Evento com id repetido:', ev.id);
+      if (ids[ev.id]) console.warn('[BitDuda] Evento com id repetido:', ev.id);
       ids[ev.id] = true;
       const json = JSON.stringify(ev);
       const roles = new Set();
@@ -504,7 +504,7 @@
     if (fx.especial) {
       const fn = E.specials[fx.especial];
       if (fn) fn(ctx, fx, chips);
-      else console.warn('[Mil Vidas] Efeito especial desconhecido:', fx.especial);
+      else console.warn('[BitDuda] Efeito especial desconhecido:', fx.especial);
     }
     if (fx.conquista) E.unlock(fx.conquista);
     if (fx.morte) E.kill(fx.morte);
