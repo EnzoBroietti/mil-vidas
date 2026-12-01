@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/misc.js
+   BitDuda — data/misc.js
    Personalidades, pets, viagens, crimes, causas de morte e epitáfios.
    ========================================================================= */
 window.MV = window.MV || {};
