@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — ui.js
+   BitDuda — ui.js
    Interface: telas, cabeçalho, barras de atributos, feed, painéis (sheets),
    pop-ups em fila, toasts e criação de personagem.
    Botões usam data-act / data-arg; as ações ficam em MV.actions.
@@ -58,7 +58,7 @@
     const cur = slots.find(x => x.id === act);
     let html = '<div class="start-wrap">' +
       '<img class="logo" src="icons/icon.svg" alt="" width="112" height="112">' +
-      '<h1 class="brand">Mil Vidas</h1>' +
+      '<h1 class="brand">BitDuda</h1>' +
       '<p class="tagline">Cada escolha, uma história.</p>' +
       '<div class="start-btns">';
     if (cur) {
@@ -423,11 +423,13 @@
      --------------------------------------------------------------------- */
   U.applyTheme = function (theme) {
     const root = document.documentElement;
-    if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme);
-    else root.removeAttribute('data-theme');
-    const dark = theme === 'dark' || (theme !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    // 'light' (padrão, rosa), 'dark' (azul) ou 'auto' (segue o sistema)
+    const t = theme === 'dark' || theme === 'auto' ? theme : 'light';
+    root.setAttribute('data-theme', t);
+    const dark = t === 'dark' || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    root.style.colorScheme = dark ? 'dark' : 'light';
     const meta = document.querySelector('meta[name="theme-color"]:not([media])');
-    if (meta) meta.setAttribute('content', dark ? '#16131f' : '#6d28d9');
+    if (meta) meta.setAttribute('content', dark ? '#001D39' : '#FB6F92');
   };
 
   /* ---------------------------------------------------------------------
