@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — systems/assets.js
+   BitDuda — systems/assets.js
    Compra e venda de imóveis e veículos, financiamento, manutenção,
    valorização/desvalorização e moradia.
    ========================================================================= */
