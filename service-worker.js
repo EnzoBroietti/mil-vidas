@@ -1,10 +1,10 @@
 /* =========================================================================
-   Mil Vidas — service-worker.js
+   BitDuda — service-worker.js
    Guarda todos os arquivos do jogo em cache para funcionar offline.
    IMPORTANTE: ao publicar uma atualização, aumente o número da VERSAO
    para os celulares baixarem os arquivos novos.
    ========================================================================= */
-const VERSAO = 'mil-vidas-v1';
+const VERSAO = 'bitduda-v2';
 
 const ARQUIVOS = [
   './',
