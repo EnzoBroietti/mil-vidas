@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/events-idoso.js  (60 anos ou mais)
+   BitDuda — data/events-idoso.js  (60 anos ou mais)
    Formato documentado em events-bebe.js.
    ========================================================================= */
 window.MV = window.MV || {};
