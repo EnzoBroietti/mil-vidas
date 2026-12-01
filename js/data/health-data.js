@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/health-data.js
+   BitDuda — data/health-data.js
    Doenças. Campos:
    dmg   = perda de saúde por ano       happy = perda de felicidade por ano
    int   = perda de inteligência/ano    cure  = chance de cura por tratamento
