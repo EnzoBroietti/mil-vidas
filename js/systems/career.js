@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — systems/career.js
+   BitDuda — systems/career.js
    Vagas com requisitos, entrevista, salário, promoções, demissão,
    aposentadoria e carreiras especiais (atleta, músico, ator, político,
    médico, policial).
