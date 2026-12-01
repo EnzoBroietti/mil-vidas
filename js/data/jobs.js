@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/jobs.js
+   BitDuda — data/jobs.js
    Vagas de emprego, carreiras especiais e perguntas de entrevista.
 
    Formato de uma vaga:
