@@ -1,14 +1,14 @@
 {
-  "name": "Mil Vidas — Simulador de Vida",
-  "short_name": "Mil Vidas",
+  "name": "BitDuda — Simulador de Vida",
+  "short_name": "BitDuda",
   "description": "Nasça, cresça, faça escolhas e escreva sua história. Um simulador de vida em português.",
   "lang": "pt-BR",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#14111d",
-  "theme_color": "#6d28d9",
+  "background_color": "#FFE5EC",
+  "theme_color": "#FB6F92",
   "categories": ["games", "entertainment"],
   "icons": [
     { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
