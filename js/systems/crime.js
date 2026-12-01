@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — systems/crime.js
+   BitDuda — systems/crime.js
    Pequenos delitos (tom de humor leve, sem violência gráfica), chance de
    ser pego, julgamento, prisão com eventos e ações próprias, fuga.
    ========================================================================= */
