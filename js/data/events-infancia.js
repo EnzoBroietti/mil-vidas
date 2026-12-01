@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/events-infancia.js  (5 a 12 anos)
+   BitDuda — data/events-infancia.js  (5 a 12 anos)
    Formato documentado em events-bebe.js.
    ========================================================================= */
 window.MV = window.MV || {};
