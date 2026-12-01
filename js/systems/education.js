@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — systems/education.js
+   BitDuda — systems/education.js
    Creche → fundamental → médio → faculdade → pós-graduação.
    Estudar mais, colar, matar aula, notas, vestibular, bolsas, expulsão.
    ========================================================================= */
