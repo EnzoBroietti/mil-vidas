@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/assets-data.js
+   BitDuda — data/assets-data.js
    Modelos de imóveis e veículos (nomes genéricos, sem marcas reais).
    base = preço em valor base; trend = variação anual média (%);
    upkeep = manutenção anual (% do valor).
