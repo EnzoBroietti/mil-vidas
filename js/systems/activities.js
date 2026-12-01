@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — systems/activities.js
+   BitDuda — systems/activities.js
    Academia, meditação, biblioteca, viagens, festas, aplicativo de namoro,
    loteria, cassino, salão, cirurgias estéticas, adoção de pets e crianças.
    Também dá acesso aos painéis de Saúde e Crime.
