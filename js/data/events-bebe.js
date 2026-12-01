@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/events-bebe.js  (0 a 4 anos)
+   BitDuda — data/events-bebe.js  (0 a 4 anos)
 
    ===================== COMO CRIAR UM EVENTO =====================
    {
