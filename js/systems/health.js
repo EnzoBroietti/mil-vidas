@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — systems/health.js
+   BitDuda — systems/health.js
    Envelhecimento natural dos atributos, doenças, tratamentos, mortalidade
    e expectativa de vida (que depende dos atributos e das escolhas).
    ========================================================================= */
