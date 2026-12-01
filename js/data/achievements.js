@@ -1,5 +1,5 @@
 /* =========================================================================
-   Mil Vidas — data/achievements.js
+   BitDuda — data/achievements.js
    Conquistas. check(s) recebe o estado da vida atual e devolve true/false.
    Conquistas ficam salvas globalmente (valem para todas as vidas).
    ========================================================================= */
