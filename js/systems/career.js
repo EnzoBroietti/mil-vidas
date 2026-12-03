@@ -12,8 +12,9 @@
   const C = MV.sys.career = {};
   const U = () => MV.ui;
   const o = () => (MV.state.char.g === 'F' ? 'a' : 'o');
+  const CEL = () => MV.sys.celebs;
 
-  C.title = (jd, level) => E.g(jd.levels[level] || jd.title, MV.state.char.g);
+  C.title =(jd, level) => E.g(jd.levels[level] || jd.title, MV.state.char.g);
   C.salaryFor = (jd, level) => Math.round(jd.salary * (1 + 0.35 * level));
 
   const EDU_LABEL = req => {
@@ -355,19 +356,37 @@
       }
       case 'especial':
         switch (jd.special) {
-          case 'atleta':
-            fin('Treinei pesado todos os dias.', [st('saude', R.int(3, 6)), perf(R.int(5, 12)), st('felicidade', -2), fama(R.int(0, 2))], 'good');
+          case 'atleta': {
+            const chips = [st('saude', R.int(3, 6)), perf(R.int(5, 12)), st('felicidade', -2), fama(R.int(0, 2))];
+            let t = s.flags.internacional ? 'Treinei pesado no meu clube lá fora.' : 'Treinei pesado todos os dias.';
+            const mate = R.chance(0.4) ? CEL().meet({ area: 'atleta', scope: CEL().scope() }) : null;
+            if (mate) { t += ' Fiquei amig' + o() + ' de ' + mate.first + ' ' + mate.last + ' (' + mate.job.toLowerCase() + ').'; chips.push(CEL().chip(mate)); }
+            fin(t, chips, 'good');
             break;
+          }
           case 'musico': {
             const ch = E.clamp((s.stats.aparencia + s.stats.inteligencia + s.stats.felicidade) / 300 - 0.25 + s.fame / 200, 0.05, 0.85);
-            if (R.chance(ch)) fin('Lancei uma música que estourou nas plataformas! 🎶', [fama(R.int(5, 14)), cash(Math.round(R.int(500, 5000) * (1 + s.fame / 20))), perf(8)], 'good');
-            else fin('Lancei uma música... que só minha família ouviu.', [fama(R.int(0, 1)), st('felicidade', -2)], 'bad');
+            if (R.chance(ch)) {
+              const chips = [fama(R.int(5, 14)), cash(Math.round(R.int(500, 5000) * (1 + s.fame / 20))), perf(8)];
+              let t = 'Lancei uma música que estourou nas plataformas! 🎶';
+              const feat = R.chance(0.45) ? CEL().meet({ area: 'musico', scope: CEL().scope() }) : null;
+              if (feat) { t = 'Gravei um feat com ' + feat.first + ' ' + feat.last + ' (' + feat.job.toLowerCase() + ') e a música estourou! 🎶'; chips.push(CEL().chip(feat)); }
+              fin(t, chips, 'good');
+            } else fin('Lancei uma música... que só minha família ouviu.', [fama(R.int(0, 1)), st('felicidade', -2)], 'bad');
             break;
           }
           case 'ator': {
             const ch = E.clamp(s.stats.aparencia / 130 + s.fame / 300, 0.05, 0.85);
-            if (R.chance(ch)) fin('Consegui um papel importante numa produção! 🎬', [fama(R.int(4, 10)), cash(Math.round(R.int(1000, 6000) * (1 + s.fame / 20))), perf(8)], 'good');
-            else fin('Fiz o teste, mas o papel ficou com outra pessoa.', [st('felicidade', -3)], 'bad');
+            if (R.chance(ch)) {
+              const scope = CEL().scope();
+              const chips = [fama(R.int(4, 10) + (scope === 'int' ? 3 : 0)), cash(Math.round(R.int(1000, 6000) * (1 + s.fame / 20) * (scope === 'int' ? 2 : 1))), perf(8)];
+              const cast = [];
+              for (let i = 0; i < R.int(1, 2); i++) { const c = CEL().meet({ area: 'ator', scope }); if (c) { cast.push(c); chips.push(CEL().chip(c)); } }
+              const film = CEL().film(scope);
+              let t = 'Consegui um papel importante ' + (scope === 'int' ? 'no filme internacional' : 'na produção') + ' "' + film + '"! 🎬';
+              if (cast.length) t += ' Contracenei com ' + cast.map(c => c.first + ' ' + c.last).join(' e ') + '.';
+              fin(t, chips, 'good');
+            } else fin('Fiz o teste, mas o papel ficou com outra pessoa.', [st('felicidade', -3)], 'bad');
             break;
           }
           case 'politico':
@@ -383,6 +402,20 @@
             break;
         }
         break;
+      case 'internacional': {
+        if (s.flags.internacional) { U().toast('Você já tem carreira internacional!'); return; }
+        const ch = E.clamp(s.fame / 110 + (j.perf - 50) / 200 + (s.stats.inteligencia - 50) / 300, 0.05, 0.85);
+        if (R.chance(ch)) {
+          s.flags.internacional = true;
+          j.salary = Math.round(j.salary * 1.6);
+          const where = jd.special === 'ator' ? 'Fui contratad' + o() + ' por um estúdio de Hollywood!' : jd.special === 'musico' ? 'Assinei com uma gravadora internacional e fiz turnê pelo mundo!' : 'Fui vendid' + o() + ' para um clube europeu!';
+          const c = CEL().meet({ area: jd.special, scope: 'int' });
+          const chips = [fama(R.int(6, 12)), { t: '💰 Salário +60%', c: 'good' }, st('felicidade', 10)];
+          if (c) chips.push(CEL().chip(c));
+          fin(where + ' 🌎' + (c ? ' Logo de cara conheci ' + c.first + ' ' + c.last + '.' : ''), chips, 'good');
+        } else fin('Tentei a carreira internacional, mas ainda não me notaram lá fora. Preciso de mais fama.', [st('felicidade', -3)], 'bad');
+        break;
+      }
       case 'demissao':
         U().confirm('Pedir demissão do cargo de ' + j.title + '?', () => {
           s.yearActions[k] = true;
@@ -423,6 +456,11 @@
       const lk = id => s.yearActions['job:' + id] ? 'Você já fez isso este ano.' : null;
       h += u.section('No trabalho');
       if (jd.special) { const sa = SPECIAL_ACT[jd.special]; h += u.row({ icon: sa.icon, title: sa.label, act: 'jobDo', arg: 'especial', lock: lk('especial') }); }
+      if (['ator', 'musico', 'atleta'].indexOf(jd.special) >= 0) {
+        h += s.flags.internacional
+          ? u.row({ icon: '🌎', title: 'Carreira internacional', sub: 'Você já brilha lá fora!', act: 'noop', lock: 'Conquistado!' })
+          : u.row({ icon: '🌎', title: 'Tentar carreira internacional', sub: 'Precisa de fama (40+ recomendado)', act: 'jobDo', arg: 'internacional', lock: lk('internacional') });
+      }
       h += u.row({ icon: '💪', title: 'Trabalhar mais', sub: 'Aumenta o desempenho', act: 'jobDo', arg: 'trabalhar', lock: lk('trabalhar') });
       h += u.row({ icon: '😎', title: 'Pegar leve', sub: 'Mais felicidade, menos desempenho', act: 'jobDo', arg: 'relaxar', lock: lk('relaxar') });
       h += u.row({ icon: '💵', title: 'Pedir aumento', act: 'jobDo', arg: 'aumento', lock: lk('aumento') });
