@@ -21,7 +21,11 @@
     { id: 'saude', sec: 'Corpo e mente', icon: '🩺', label: 'Saúde e médico', sub: 'Doenças, tratamentos e check-up', min: 0, open: 'healthOpen' },
     { id: 'viagem', sec: 'Lazer', icon: '✈️', label: 'Viajar', sub: 'Conhecer o mundo', min: 0, open: 'actTrips' },
     { id: 'festa', sec: 'Lazer', icon: '🎉', label: 'Ir a uma festa', sub: 'Diversão (e confusão)', min: 14 },
+    { id: 'sorteio', sec: 'Famosos', icon: '🎁', label: 'Promoções e sorteios', sub: 'Concorra a conhecer um famoso', min: 10 },
+    { id: 'show', sec: 'Famosos', icon: '🎤', label: 'Ir a um show', sub: 'Quem sabe rola um camarim...', min: 12, cost: 150 },
+    { id: 'vip', sec: 'Famosos', icon: '🥂', label: 'Evento VIP / pré-estreia', sub: 'Onde os famosos se encontram', min: 16, cost: 1200 },
     { id: 'app', sec: 'Amor', icon: '📱', label: 'Aplicativo de namoro', sub: 'Encontre alguém especial', min: 18 },
+    { id: 'caso', sec: 'Amor', icon: '🔥', label: 'Procurar um caso', sub: 'Para quem está comprometido... e não liga', min: 18 },
     { id: 'paquerar', sec: 'Amor', icon: '😉', label: 'Sair para paquerar', sub: 'Ao vivo e a cores', min: 15 },
     { id: 'loteria', sec: 'Sorte', icon: '🎟️', label: 'Jogar na loteria', sub: 'Até 3 bilhetes por ano', min: 18, cost: 5, max: 3 },
     { id: 'cassino', sec: 'Sorte', icon: '🎰', label: 'Cassino', sub: 'A casa sempre ganha... quase', min: 18, max: 3 },
@@ -116,6 +120,62 @@
           const p = MV.sys.relations.addPartner(null);
           fin('Saí para paquerar e conheci ' + p.first + '. Estamos namorando! 💘', [st('felicidade', 8), { t: '❤️ Novo amor', c: 'good' }], 'good');
         } else fin(R.pick(['Saí para paquerar e só levei fora.', 'Tentei uma cantada infalível. Falhou.', 'Paquerei a noite toda e voltei para casa sozinh' + o() + '.']), [st('felicidade', -3)], 'bad');
+        break;
+      }
+      case 'sorteio': {
+        mark();
+        const CE = MV.sys.celebs;
+        if (R.chance(0.3)) {
+          const p = CE.meet({}, R.int(40, 60));
+          if (p) {
+            E.addStat('felicidade', 8);
+            fin(R.pick([
+              'Ganhei uma promoção numa rádio e passei uma tarde com ' + p.first + ' ' + p.last + ' (' + p.job.toLowerCase() + ')! 🎉',
+              'Fui sortead' + o() + ' num concurso da internet para jantar com ' + p.first + ' ' + p.last + '! Trocamos contato!',
+              'Ganhei um "meet & greet" com ' + p.first + ' ' + p.last + ' comprando um pacote de biscoito. Valeu cada migalha! 🍪'
+            ]), [CE.chip(p), E.chipStat('felicidade', 8)], 'good', 'Sorteio');
+            break;
+          }
+        }
+        fin(R.pick(['Participei de dez sorteios e não ganhei nada. Nem um chaveiro.', 'Comentei "eu quero" em 50 posts de sorteio. Nada.', 'Mandei cartinha para uma promoção. Ainda estou esperando.']), [st('felicidade', -1)], 'neutral', 'Sorteio');
+        break;
+      }
+      case 'show': {
+        mark(); const c = pay();
+        const CE = MV.sys.celebs;
+        const p = R.chance(0.25 + s.fame / 300) ? CE.meet({ area: 'musico', scope: CE.scope() }, R.int(30, 50)) : null;
+        if (p) fin('Fui ao show de ' + p.first + ' ' + p.last + ' e consegui entrar no camarim! Viramos amig' + (p.g === 'F' && s.char.g === 'F' ? 'as' : 'os') + '. 🎤', [CE.chip(p), st('felicidade', 8)].concat(c), 'good');
+        else fin(R.pick(['Fui a um show incrível e cantei até ficar rouc' + o() + '.', 'Show lotado! Não vi nada, mas a energia foi demais.']), [st('felicidade', R.int(4, 7))].concat(c), 'good');
+        break;
+      }
+      case 'vip': {
+        mark(); const c = pay();
+        const CE = MV.sys.celebs;
+        const met = [];
+        const n = R.chance(0.6 + s.fame / 200) ? R.int(1, 2) : 0;
+        for (let i = 0; i < n; i++) { const p = CE.meet({ scope: CE.scope() }, R.int(30, 55)); if (p) met.push(p); }
+        if (met.length) fin('Fui a uma pré-estreia cheia de famosos e conheci ' + met.map(p => p.first + ' ' + p.last).join(' e ') + '! 🥂', met.map(CE.chip).concat([st('felicidade', 6)], c), 'good');
+        else fin('Fui ao evento VIP, mas os famosos ficaram numa área ainda mais VIP. Comi canapés.', [st('felicidade', 2)].concat(c), 'neutral');
+        break;
+      }
+      case 'caso': {
+        const partner = MV.sys.relations.partner();
+        if (!partner) { U().toast('Você está solteir' + o() + '! Use o aplicativo de namoro.'); return; }
+        U().confirm('Procurar um caso escondido de ' + partner.first + '? Se descobrir, pode ser o fim.', () => {
+          mark();
+          E.addStat('karma', -5);
+          const ch = E.clamp(0.35 + (s.stats.aparencia - 50) / 120, 0.08, 0.85);
+          if (R.chance(ch)) {
+            const p = MV.sys.relations.addFriend();
+            p.rel = 'amante'; p.affairSince = s.char.age; p.relation = R.int(55, 80);
+            if (p.age < 18) p.age = 18 + R.int(0, 8);
+            E.count('traicoes');
+            if (R.chance(0.15)) {
+              const d = MV.sys.relations.discover(p, partner);
+              fin('Comecei um caso com ' + p.first + '... e fui peg' + o() + ' na primeira semana! ' + d.text, [{ t: '💔 Flagrante', c: 'bad' }], 'bad', 'Caso');
+            } else fin('Conheci ' + p.first + ' e começamos um caso secreto. 🤫', [{ t: '🔥 Caso secreto', c: 'bad' }, st('felicidade', 4)], 'neutral', 'Caso');
+          } else fin('Tentei arrumar um caso, mas ninguém topou. Talvez seja um sinal.', [st('felicidade', -2)], 'neutral', 'Caso');
+        }, 'Procurar', true);
         break;
       }
       case 'app':
