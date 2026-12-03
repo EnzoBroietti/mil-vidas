@@ -110,6 +110,8 @@
       case 'filho': return (F ? 'minha filha ' : 'meu filho ') + p.first;
       case 'pet': return 'meu ' + (p.species || 'bichinho') + ' ' + p.first;
       case 'ex': return (F ? 'minha ex ' : 'meu ex ') + p.first;
+      case 'amante': return (F ? 'minha amante ' : 'meu amante ') + p.first;
+      case 'famoso': return (F ? 'a ' : 'o ') + (p.job ? p.job.charAt(0).toLowerCase() + p.job.slice(1) + ' ' : 'famos' + (F ? 'a ' : 'o ')) + p.first + ' ' + p.last;
       default: return p.first;
     }
   };
@@ -120,8 +122,10 @@
     const map = {
       mae: 'Mãe', pai: 'Pai', irmao: F ? 'Irmã' : 'Irmão', amigo: F ? 'Amiga' : 'Amigo',
       parceiro: F ? 'Namorada' : 'Namorado', conjuge: F ? 'Esposa' : 'Marido', filho: F ? 'Filha' : 'Filho',
-      ex: F ? 'Ex-namorada' : 'Ex-namorado', pet: 'Pet'
+      ex: F ? 'Ex-namorada' : 'Ex-namorado', pet: 'Pet',
+      amante: 'Amante', famoso: (F ? 'Famosa' : 'Famoso')
     };
+    if (p.rel === 'famoso' && p.flag) return map.famoso + ' ' + p.flag;
     if (p.rel === 'ex' && p.wasMarried) return F ? 'Ex-esposa' : 'Ex-marido';
     if (p.rel === 'pet') return (p.species || 'pet').replace(/^./, c => c.toUpperCase());
     return map[p.rel] || 'Conhecido';
@@ -666,6 +670,7 @@
     const sys = MV.sys;
     sys.health.yearly(s);
     sys.relations.yearly(s);
+    if (sys.celebs) sys.celebs.yearly(s);
     sys.crime.yearly(s);
     sys.education.yearly(s);
     sys.career.yearly(s);
