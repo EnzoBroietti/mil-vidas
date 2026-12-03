@@ -55,6 +55,12 @@ MV.data = MV.data || {};
     { id: 'modelo', icon: '💅', name: 'Capa de revista', desc: 'Chegue a 100 de aparência.', check: s => s.stats.aparencia >= 100 },
     { id: 'zen', icon: '🧘', name: 'Paz interior', desc: 'Chegue a 100 de felicidade.', check: s => s.stats.felicidade >= 100 },
     { id: 'geracao3', icon: '🌳', name: 'Dinastia', desc: 'Jogue a 3ª geração de uma família.', check: s => s.generation >= 3 },
-    { id: 'geracao5', icon: '👑', name: 'Linhagem lendária', desc: 'Jogue a 5ª geração de uma família.', check: s => s.generation >= 5 }
+    { id: 'geracao5', icon: '👑', name: 'Linhagem lendária', desc: 'Jogue a 5ª geração de uma família.', check: s => s.generation >= 5 },
+    { id: 'tiete', icon: '🤳', name: 'Tietagem', desc: 'Conheça uma pessoa famosa.', check: s => c(s, 'famosos') >= 1 },
+    { id: 'agenda_vip', icon: '📇', name: 'Agenda VIP', desc: 'Conheça 10 pessoas famosas na mesma vida.', check: s => c(s, 'famosos') >= 10 },
+    { id: 'romance_capa', icon: '💫', name: 'Romance de capa de revista', desc: 'Namore (ou tenha um caso com) uma pessoa famosa.', check: s => c(s, 'namoroFamoso') >= 1 },
+    { id: 'internacional', icon: '🌎', name: 'Carreira internacional', desc: 'Faça sucesso fora do Brasil como ator, músico ou atleta.', check: s => !!s.flags.internacional },
+    { id: 'traidor', icon: '🐍', name: 'Coração dividido', desc: 'Tenha um caso estando comprometido.', check: s => c(s, 'traicoes') >= 1 },
+    { id: 'crime_perfeito', icon: '🕵️', name: 'Crime perfeito?', desc: 'Cometa um assassinato e escape da polícia.', check: s => c(s, 'assassinatosImpunes') >= 1 }
   ];
 })();
