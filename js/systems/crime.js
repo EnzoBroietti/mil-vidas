@@ -71,7 +71,8 @@
     const bonus = (s.stats.inteligencia - 50) / 300 + (s.stats.karma - 50) / 400;
     const verdict = (cost, chance, confess) => () => {
       if (cost) s.money -= cost;
-      if (!confess && R.chance(E.clamp(chance + bonus, 0.03, 0.9))) {
+      // cr.absolve (opcional) reduz a chance de absolvição em crimes graves
+      if (!confess && R.chance(E.clamp((chance + bonus) * (cr.absolve || 1), 0.03, 0.9))) {
         s.crime.record.push({ crime: cr.name, age: s.char.age, result: 'absolvido' });
         E.addStat('felicidade', 6);
         const t = 'O juiz bateu o martelo: fui absolvid' + o() + '! ⚖️';
