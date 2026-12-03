@@ -152,9 +152,12 @@
       // Desgaste natural do relacionamento
       const decay = p.rel === 'pet' ? R.int(0, 2) : close[p.rel] ? R.int(0, 3) : R.int(1, 5);
       E.addRel(p, -decay);
-      if (p.rel === 'amigo' && p.relation <= 5) {
+      if ((p.rel === 'amigo' || p.rel === 'famoso') && p.relation <= 5) {
         p.alive = false; p.gone = true;
         E.log('Perdi o contato com ' + p.first + '. A amizade esfriou.', 'neutral');
+      } else if (p.rel === 'amante' && p.relation <= 10) {
+        p.rel = 'ex';
+        E.log(p.first + ' cansou de ser segredo e terminou nosso caso.', 'bad');
       } else if (p.rel === 'parceiro' && p.relation <= 10) {
         S.breakup(p, true);
         E.log(p.first + ' terminou comigo. Disse que "não estava mais dando certo".', 'bad');
@@ -169,6 +172,79 @@
     });
     // Remove amizades que acabaram (mantém falecidos para o histórico)
     s.people = s.people.filter(p => !p.gone);
+    S.yearlyAffairs(s);
+  };
+
+  /* ---------------------------------------------------------------------
+     Traição: casos secretos podem ser descobertos; o parceiro também
+     pode trair você.
+     --------------------------------------------------------------------- */
+  S.partner = () => E.find(p => p.rel === 'parceiro' || p.rel === 'conjuge');
+  /** Nome curto; famosos usam nome completo ("MC Tufão", "Lívia Montenegro"). */
+  S.nm = p => (p.celebId ? p.first + ' ' + p.last : p.first);
+
+  /** O parceiro descobre o caso com a pessoa "lover". */
+  S.discover = function (lover, partner) {
+    const s = MV.state;
+    partner = partner || S.partner();
+    if (!partner) return null;
+    E.addRel(partner, -R.int(30, 50));
+    E.addStat('felicidade', -6);
+    const ends = partner.relation < 30 || R.chance(0.5);
+    let t;
+    if (ends) {
+      const wasMarried = partner.rel === 'conjuge';
+      S.breakup(partner, true);
+      t = partner.first + ' descobriu meu caso com ' + S.nm(lover) + (wasMarried ? ' e pediu o divórcio. 💔' : ' e terminou comigo. 💔');
+    } else {
+      if (lover.rel === 'amante') lover.rel = 'ex';
+      t = partner.first + ' descobriu meu caso com ' + S.nm(lover) + '. Me deu uma última chance, mas tive que terminar o caso.';
+    }
+    E.log(t, 'bad');
+    return { text: t, ended: ends };
+  };
+
+  S.yearlyAffairs = function (s) {
+    if (s.crime.prison) return;
+    const partner = S.partner();
+    s.people.filter(p => p.alive && p.rel === 'amante').forEach(p => {
+      if (!partner) {
+        p.rel = 'parceiro'; p.since = s.char.age;
+        E.log('Agora que estou solteir' + (s.char.g === 'F' ? 'a' : 'o') + ', assumi o namoro com ' + S.nm(p) + '.', 'good');
+        return;
+      }
+      const years = s.char.age - (p.affairSince || s.char.age);
+      if (partner.alive && R.chance(E.clamp(0.12 + years * 0.05 - (s.stats.inteligencia - 50) / 400, 0.05, 0.6))) S.discover(p, partner);
+    });
+    // O parceiro trai você
+    const pt = S.partner();
+    if (pt && s.char.age >= 18 && R.chance(0.02 + (pt.relation < 40 ? 0.04 : 0))) {
+      const rival = E.makeName(R.chance(0.5) ? 'M' : 'F');
+      E.runEvent({
+        id: 'dyn_traido', icon: '💔',
+        text: 'Descobri que ' + E.describe(pt) + ' estava me traindo com ' + rival.first + '!',
+        choices: [
+          { t: 'Perdoar', out: [{ run: () => {
+            if (!pt.alive || (pt.rel !== 'parceiro' && pt.rel !== 'conjuge')) return { text: 'Já não importa mais.', tone: 'neutral' };
+            E.addRel(pt, -15); E.addStat('felicidade', -6); E.addStat('karma', 2);
+            return { text: 'Perdoei ' + pt.first + '. Doeu, mas decidi tentar de novo.', tone: 'neutral', chips: [E.chipStat('felicidade', -6)] };
+          } }] },
+          { t: 'Terminar tudo', out: [{ run: () => {
+            if (!pt.alive || (pt.rel !== 'parceiro' && pt.rel !== 'conjuge')) return { text: 'Já não importa mais.', tone: 'neutral' };
+            S.breakup(pt, true); E.addStat('felicidade', -8);
+            return { text: 'Terminei com ' + pt.first + '. Traição eu não aceito!', tone: 'bad', chips: [E.chipStat('felicidade', -8)] };
+          } }] },
+          { t: 'Dar o troco com um caso', out: [{ run: () => {
+            if (!pt.alive || (pt.rel !== 'parceiro' && pt.rel !== 'conjuge')) return { text: 'Já não importa mais.', tone: 'neutral' };
+            const p = S.addFriend();
+            p.rel = 'amante'; p.affairSince = s.char.age; p.relation = R.int(55, 75);
+            if (p.age < 18) p.age = 18 + R.int(0, 10);
+            E.count('traicoes'); E.addStat('karma', -4); E.addRel(pt, -10);
+            return { text: 'Dei o troco: comecei um caso com ' + p.first + '. 😈', tone: 'neutral', chips: [{ t: '🔥 Caso secreto', c: 'bad' }] };
+          } }] }
+        ]
+      });
+    }
   };
 
   /** Uma pessoa faleceu. */
@@ -225,8 +301,10 @@
     let h = '';
     h += grp('Família', p => p.rel === 'mae' || p.rel === 'pai' || p.rel === 'irmao');
     h += grp('Amor', p => p.rel === 'parceiro' || p.rel === 'conjuge');
+    h += grp('Casos secretos 🤫', p => p.rel === 'amante');
     h += grp('Filhos', p => p.rel === 'filho');
     h += grp('Amigos', p => p.rel === 'amigo');
+    h += grp('Famosos ⭐', p => p.rel === 'famoso');
     h += grp('Pets', p => p.rel === 'pet');
     h += grp('Ex-relacionamentos', p => p.rel === 'ex');
     if (!alive.length) h += U().note('Ninguém por aqui... Que tal fazer amizades?');
@@ -277,7 +355,19 @@
     { id: 'terminar', icon: '💔', label: 'Terminar o namoro', ok: p => p.rel === 'parceiro' },
     { id: 'divorciar', icon: '📝', label: 'Pedir divórcio', ok: p => p.rel === 'conjuge' },
     { id: 'reatar', icon: '🔁', label: 'Tentar reatar', ok: p => p.rel === 'ex', minAge: 14 },
-    { id: 'desfazer', icon: '🚪', label: 'Desfazer amizade', ok: p => p.rel === 'amigo' }
+    // Famosos
+    { id: 'foto', icon: '🤳', label: 'Pedir selfie e autógrafo', ok: p => p.rel === 'famoso' },
+    { id: 'parceria', icon: '🤝', label: 'Propor uma parceria', sub: 'Filme, feat, campanha... dá fama', ok: p => p.rel === 'famoso' || (p.celebId && p.rel !== 'ex'), minAge: 14 },
+    // Romance e traição
+    { id: 'flertar', icon: '😘', label: 'Chamar para sair', sub: 'Pode virar namoro', ok: p => (p.rel === 'amigo' || p.rel === 'famoso') && p.age >= 14 && !S.partner(), minAge: 14 },
+    { id: 'caso', icon: '🔥', label: 'Ter um caso', sub: 'Trair quem você namora... arriscado!', ok: p => (p.rel === 'amigo' || p.rel === 'famoso' || p.rel === 'ex') && p.age >= 18 && !!S.partner(), minAge: 18 },
+    { id: 'assumir', icon: '💞', label: 'Largar tudo e assumir o caso', ok: p => p.rel === 'amante', minAge: 18 },
+    { id: 'terminarCaso', icon: '🚫', label: 'Terminar o caso', ok: p => p.rel === 'amante' },
+    // Lado sombrio
+    { id: 'roubar', icon: '🫳', label: 'Roubar dinheiro escondido', ok: p => ['mae', 'pai', 'irmao', 'conjuge', 'parceiro', 'amigo', 'amante'].indexOf(p.rel) >= 0 || (p.rel === 'filho' && p.age >= 18), minAge: 8 },
+    { id: 'agredir', icon: '👊', label: 'Partir para a briga', ok: notPet, minAge: 10 },
+    { id: 'matar', icon: '🗡️', label: 'Tentar matar', sub: 'Crime gravíssimo. Pena de até 30 anos.', ok: notPet, minAge: 16 },
+    { id: 'desfazer', icon: '🚪', label: 'Desfazer amizade', ok: p => p.rel === 'amigo' || p.rel === 'famoso' }
   ];
 
   const TEMPO = ['fomos ao cinema', 'tomamos sorvete na praça', 'jogamos cartas a tarde toda', 'fizemos um piquenique', 'maratonamos uma série', 'cozinhamos juntos', 'caminhamos no parque', 'fomos a um show'];
@@ -289,8 +379,10 @@
     if (!p) return;
     const key = 'rel:' + p.id + ':' + actId;
     if (s.yearActions[key]) { U().toast('Você já fez isso este ano.'); return; }
+    const def = ACTS.find(a => a.id === actId);
+    if (!def || !def.ok(p, s)) return; // ação não disponível para essa pessoa
     const done = () => { s.yearActions[key] = true; };
-    const name = p.first;
+    const name = S.nm(p);
     const fin = (text, chips, tone) => {
       E.log(text, tone);
       E.afterAction();
@@ -443,6 +535,172 @@
         } else fin(name + ' não quis voltar.', [rel(-5)], 'bad');
         break;
       }
+      case 'foto': {
+        done();
+        E.addStat('felicidade', 4);
+        fin(R.pick(['Pedi uma selfie para ' + name + ' e postei na hora. Bombou! 🤳', name + ' autografou minha camiseta. Nunca mais vou lavar.', 'Tirei foto com ' + name + '. Ainda não acredito!']), [E.chipStat('felicidade', 4), rel(R.int(1, 4))], 'good');
+        break;
+      }
+      case 'parceria': {
+        done();
+        const ch = E.clamp(p.relation / 150 + s.fame / 150 + (s.job && E.jobData(s.job.id).special ? 0.15 : 0) - 0.1, 0.05, 0.85);
+        if (R.chance(ch)) {
+          const gain = R.int(3, 8);
+          s.fame = E.clamp(s.fame + gain, 0, 100);
+          const cash = E.base(R.int(500, 4000) * (1 + s.fame / 40));
+          s.money += cash;
+          const what = p.area === 'musico' ? 'gravamos uma música juntos' : p.area === 'ator' ? 'fizemos uma cena juntos num filme' : p.area === 'atleta' ? 'estrelamos juntos uma campanha de tênis' : 'fizemos um vídeo juntos que viralizou';
+          fin('Eu e ' + name + ' ' + what + '! 🌟', [{ t: '+' + gain + ' Fama', c: 'good' }, { t: '+' + E.money(cash), c: 'good' }, rel(R.int(3, 8))], 'good');
+        } else fin(name + ' disse que a agenda está lotada. "Quem sabe ano que vem!"', [rel(-R.int(1, 4))], 'neutral');
+        break;
+      }
+      case 'flertar': {
+        done();
+        const famous = p.rel === 'famoso';
+        const ch = E.clamp(p.relation / 160 + (s.stats.aparencia - 50) / 140 + (famous ? s.fame / 200 - 0.15 : 0.05), 0.04, 0.85);
+        if (R.chance(ch)) {
+          p.rel = 'parceiro'; p.since = s.char.age;
+          E.addRel(p, 10);
+          E.addStat('felicidade', 8);
+          const chips = [{ t: '❤️ Namorando', c: 'good' }, E.chipStat('felicidade', 8)];
+          if (famous) { s.fame = E.clamp(s.fame + 5, 0, 100); E.count('namoroFamoso'); chips.push({ t: '+5 Fama', c: 'good' }); }
+          fin('Chamei ' + name + ' para sair e... deu match! Estamos namorando. 💘' + (famous ? ' As revistas piraram!' : ''), chips, 'good');
+        } else {
+          E.addStat('felicidade', -3);
+          fin(name + ' disse que me vê só como amig' + (s.char.g === 'F' ? 'a' : 'o') + '. Ai.', [rel(-R.int(3, 8)), E.chipStat('felicidade', -3)], 'bad');
+        }
+        break;
+      }
+      case 'caso': {
+        const partner = S.partner();
+        if (!partner) { U().toast('Você não está num relacionamento.'); return; }
+        U().confirm('Ter um caso com ' + name + '? Se ' + partner.first + ' descobrir, pode ser o fim.', () => {
+          done();
+          const ch = E.clamp(p.relation / 140 + (s.stats.aparencia - 50) / 150 + (p.rel === 'ex' ? 0.1 : 0) - (p.rel === 'famoso' ? 0.1 : 0), 0.05, 0.85);
+          E.addStat('karma', -5);
+          if (R.chance(ch)) {
+            p.rel = 'amante'; p.affairSince = s.char.age;
+            E.addRel(p, 10);
+            E.addStat('felicidade', 4);
+            E.count('traicoes');
+            if (p.celebId) E.count('namoroFamoso');
+            if (R.chance(0.15)) {
+              const d = S.discover(p, partner);
+              fin('Comecei um caso com ' + name + '... e fui pego' + (s.char.g === 'F' ? 'a' : '') + ' no mesmo dia! ' + d.text, [{ t: '💔 Flagrante', c: 'bad' }], 'bad');
+            } else fin('Comecei um caso secreto com ' + name + '. Ninguém pode saber. 🤫', [{ t: '🔥 Caso secreto', c: 'bad' }, E.chipStat('felicidade', 4)], 'neutral');
+          } else {
+            E.addRel(p, -10);
+            if (R.chance(0.3)) {
+              const d = S.discover(p, partner);
+              fin(name + ' recusou e ainda contou tudo para ' + partner.first + '! ' + d.text, [{ t: '💔 Exposto', c: 'bad' }], 'bad');
+            } else fin('Dei em cima de ' + name + ', mas levei um fora: "você é comprometid' + (s.char.g === 'F' ? 'a' : 'o') + '!"', [rel(-10)], 'bad');
+          }
+        }, 'Ter o caso', true);
+        break;
+      }
+      case 'assumir': {
+        const partner = S.partner();
+        U().confirm(partner ? 'Terminar com ' + partner.first + ' e assumir ' + name + '?' + (partner.rel === 'conjuge' ? ' O divórcio divide os bens.' : '') : 'Assumir o namoro com ' + name + '?', () => {
+          done();
+          if (partner) S.breakup(partner, true);
+          p.rel = 'parceiro'; p.since = s.char.age;
+          E.addRel(p, 15);
+          E.addStat('felicidade', 3);
+          fin((partner ? 'Larguei ' + partner.first + ' e ' : '') + 'assumi meu romance com ' + name + '. Sem mais segredos! 💞', [{ t: '❤️ Namorando', c: 'good' }], 'neutral');
+        }, 'Assumir', true);
+        break;
+      }
+      case 'terminarCaso': {
+        done();
+        p.rel = 'ex';
+        E.addRel(p, -15);
+        E.addStat('karma', 2);
+        fin('Terminei o caso com ' + name + '. Melhor assim.', [rel(-15)], 'neutral');
+        break;
+      }
+      case 'roubar': {
+        done();
+        E.addStat('karma', -4);
+        E.count('crimes');
+        const rich = (p.rel === 'mae' || p.rel === 'pai') ? s.family.wealth : 3;
+        if (R.chance(E.clamp(0.55 + (s.stats.inteligencia - 50) / 200, 0.2, 0.85))) {
+          const amount = E.base(s.char.age < 18 ? R.int(5, 15 * rich) : R.int(80, 500 * rich));
+          s.money += amount;
+          fin('Peguei ' + E.money(amount) + ' da carteira de ' + name + ' sem ninguém ver. 🤫', [{ t: '+' + E.money(amount), c: 'good' }], 'neutral');
+        } else fin(name + ' me pegou mexendo na carteira! Que vergonha.', [rel(-R.int(20, 35)), E.chipStat('karma', -4)], 'bad');
+        break;
+      }
+      case 'agredir': {
+        done();
+        E.addStat('karma', -4);
+        const win = R.chance(E.clamp(0.5 + (s.stats.saude - 50) / 150, 0.15, 0.85));
+        const d = -R.int(20, 35);
+        if (win) {
+          E.addStat('felicidade', 1);
+          fin('Parti para cima de ' + name + ' e levei a melhor na briga. Mas a amizade... já era.', [rel(d)], 'bad');
+        } else {
+          E.addStat('saude', -R.int(4, 9));
+          fin('Arrumei briga com ' + name + ' e apanhei feio. 🤕', [rel(d), { t: 'Saúde ↓', c: 'bad' }], 'bad');
+        }
+        if (s.char.age >= 18 && R.chance(0.25)) {
+          E.log(name + ' prestou queixa na polícia.', 'bad');
+          // o julgamento abre depois que o pop-up do resultado for fechado
+          U().enqueue(() => MV.sys.crime.trial({ name: 'Agressão', pena: [0, 2], fine: 2000 }));
+        }
+        if (p.rel === 'parceiro' || p.rel === 'conjuge' || p.rel === 'amante') {
+          if (R.chance(0.6)) { if (p.rel === 'amante') p.rel = 'ex'; else S.breakup(p, true); E.log(name + ' terminou tudo comigo depois da briga.', 'bad'); }
+        }
+        break;
+      }
+      case 'matar': {
+        const fee = E.base(20000);
+        const methods = [
+          { label: '🧪 Veneno no café', sub: 'Depende da sua inteligência', ok: 0.35 + (s.stats.inteligencia - 50) / 150, caught: 0.4 - (s.stats.inteligencia - 50) / 250 },
+          { label: '🧗 "Acidente" numa trilha', sub: 'Depende da sua saúde', ok: 0.4 + (s.stats.saude - 50) / 150, caught: 0.45 },
+          { label: '🕴️ Contratar um matador', sub: E.money(fee), cost: fee, ok: 0.65, caught: 0.3 }
+        ];
+        U().ask({
+          icon: '🗡️', title: 'Tentar matar ' + name,
+          text: 'Tem certeza? Se for pego' + (s.char.g === 'F' ? 'a' : '') + ', a pena é pesada. Escolha o método:',
+          options: methods.map(m => ({
+            label: m.label, sub: m.sub, disabled: !!m.cost && s.money < m.cost,
+            fn: () => {
+              done();
+              if (m.cost) s.money -= m.cost;
+              E.count('crimes');
+              E.addStat('karma', -30);
+              const success = R.chance(E.clamp(m.ok, 0.08, 0.85));
+              const undercover = m.cost && R.chance(0.15);
+              const caught = undercover || R.chance(E.clamp(m.caught + (success ? 0 : 0.2) + s.crime.record.length * 0.03, 0.1, 0.9));
+              const o = s.char.g === 'F' ? 'a' : 'o';
+              if (success) {
+                p.alive = false; p.deathAge = p.age; p.killed = true;
+                E.count('assassinatos');
+                if (p.rel === 'conjuge') s.flags.viuvo = true;
+                E.log(E.describe(p).charAt(0).toUpperCase() + E.describe(p).slice(1) + ' morreu em circunstâncias misteriosas. 🕵️', 'death');
+              } else {
+                p.relation = 0;
+                if (p.rel === 'parceiro' || p.rel === 'conjuge') S.breakup(p, true);
+                else if (p.rel === 'amante') p.rel = 'ex';
+                E.log('Tentei acabar com ' + name + ', mas ' + (p.g === 'F' ? 'ela' : 'ele') + ' sobreviveu... e desconfia de mim.', 'bad');
+              }
+              if (caught) {
+                E.log(undercover ? 'O "matador" era policial disfarçado! Fui pres' + o + ' na hora. 🚓' : 'A polícia investigou e chegou até mim. Fui pres' + o + '! 🚓', 'bad');
+                MV.sys.crime.trial(success ? { name: 'Homicídio', pena: [15, 30], fine: 0, absolve: 0.45 } : { name: 'Tentativa de homicídio', pena: [5, 12], fine: 0, absolve: 0.6 });
+                U().backSheet();
+                return;
+              }
+              if (success) E.count('assassinatosImpunes');
+              E.addStat('felicidade', -R.int(2, 6));
+              const t = success ? name + ' morreu em circunstâncias misteriosas. A polícia arquivou o caso. 🕵️' : name + ' sobreviveu, mas ninguém conseguiu provar nada contra mim.';
+              E.afterAction();
+              U().result(t, [{ t: '☯️ Karma despencou', c: 'bad' }], success ? 'bad' : 'neutral', success ? 'Crime perfeito?' : 'Deu errado');
+              if (success) U().backSheet();
+            }
+          }))
+        });
+        break;
+      }
       case 'desfazer':
         U().confirm('Desfazer a amizade com ' + name + '?', () => {
           s.people = s.people.filter(x => x !== p);
@@ -459,7 +717,7 @@
   MV.actions.relOpen = function (id) {
     const p = MV.state.people.find(x => x.id === +id);
     if (!p) return;
-    U().openSheet(p.first, () => S.renderPerson(id));
+    U().openSheet(S.nm(p), () => S.renderPerson(id));
   };
   MV.actions.relDo = function (arg) {
     const [id, act] = String(arg).split('|');
